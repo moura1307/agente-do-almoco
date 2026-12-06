@@ -1,0 +1,21 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Secrets & local auth/session files (never commit!)
+.env
+.env.*
+!.env.example
+storage_state.json
+*storage_state*.json
+*.b64
+
+# Inspection / debug outputs
+artifacts/
+screenshots/
+logs/
+inspect_output/
+*.png
+*.html

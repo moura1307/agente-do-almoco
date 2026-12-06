@@ -1,0 +1,15 @@
+enabled: true
+timezone: America/Recife
+cutoff_hour: 18
+
+lunch:
+  enabled: true
+
+dinner:
+  enabled: true
+
+max_retries: 3
+retry_delay_seconds: 5
+
+# Dates (YYYY-MM-DD) for which meals should NOT be confirmed
+skip_dates: []
