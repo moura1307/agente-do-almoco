@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import pytest
+
 from meal_bot.config import load_config, load_settings
 
 
@@ -40,3 +42,15 @@ def test_load_settings_handles_empty_github_secret_env(monkeypatch):
     assert settings.smtp_port == 587
     assert settings.send_email_copy is True
     assert settings.storage_state_path == "storage_state.json"
+
+
+def test_load_settings_strips_quotes_and_rejects_bad_port(monkeypatch):
+    monkeypatch.setenv("SMTP_PORT", '"465"')
+    monkeypatch.setenv("SMTP_HOST", "'smtp.gmail.com'")
+    settings = load_settings()
+    assert settings.smtp_port == 465
+    assert settings.smtp_host == "smtp.gmail.com"
+
+    monkeypatch.setenv("SMTP_PORT", "not-a-port")
+    with pytest.raises(ValueError, match="SMTP_PORT must be a numeric port"):
+        load_settings()

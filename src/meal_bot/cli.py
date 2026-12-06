@@ -29,8 +29,9 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 def resolve_storage_state_file(settings: SecretSettings) -> Iterator[Path]:
     """Yield a readable storage_state JSON path, decoding Base64 into a temp file if provided."""
     if settings.auth_storage_state_b64:
+        compact_b64 = "".join(settings.auth_storage_state_b64.split())
         try:
-            decoded = base64.b64decode(settings.auth_storage_state_b64, validate=True)
+            decoded = base64.b64decode(compact_b64, validate=True)
         except binascii.Error as exc:
             raise ValueError("AUTH_STORAGE_STATE_B64 is not valid Base64.") from exc
 

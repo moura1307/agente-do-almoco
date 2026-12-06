@@ -45,6 +45,16 @@ def _parse_bool(raw: str | None, default: bool = False) -> bool:
     return raw.strip().lower() in {"1", "true", "yes", "on"}
 
 
+def _parse_port(raw: str | None, default: int = 587) -> int:
+    cleaned = (raw or "").strip().strip("\"'")
+    if not cleaned:
+        return default
+    try:
+        return int(cleaned)
+    except ValueError as exc:
+        raise ValueError("SMTP_PORT must be a numeric port such as 587 or 465.") from exc
+
+
 def load_config(path: Path) -> AppConfig:
     """Load non-secret schedule and toggle settings from YAML."""
     if not path.exists():
@@ -76,8 +86,8 @@ def load_settings() -> SecretSettings:
         send_email_copy=_parse_bool(os.getenv("FORM_SEND_EMAIL_COPY"), default=True),
         storage_state_path=(os.getenv("STORAGE_STATE_PATH") or "storage_state.json").strip(),
         auth_storage_state_b64=os.getenv("AUTH_STORAGE_STATE_B64", "").strip(),
-        smtp_host=(os.getenv("SMTP_HOST") or "smtp.gmail.com").strip(),
-        smtp_port=int((os.getenv("SMTP_PORT") or "587").strip()),
+        smtp_host=(os.getenv("SMTP_HOST") or "smtp.gmail.com").strip().strip("\"'"),
+        smtp_port=_parse_port(os.getenv("SMTP_PORT"), default=587),
         smtp_user=os.getenv("SMTP_USER", "").strip(),
         smtp_password=os.getenv("SMTP_PASSWORD", "").strip(),
         notify_email=os.getenv("NOTIFY_EMAIL", "").strip(),
