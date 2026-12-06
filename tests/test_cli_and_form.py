@@ -29,7 +29,8 @@ def _settings_with_b64(b64_val: str, path_val: str = "missing.json") -> SecretSe
 def test_resolve_storage_state_b64_roundtrip_and_cleanup():
     payload = b'{"cookies": []}'
     b64 = base64.b64encode(payload).decode("ascii")
-    with resolve_storage_state_file(_settings_with_b64(b64)) as path:
+    wrapped_b64 = f"{b64[:8]}\n  {b64[8:]}\n"
+    with resolve_storage_state_file(_settings_with_b64(wrapped_b64)) as path:
         assert path.exists()
         assert path.read_bytes() == payload
         saved_path = path
